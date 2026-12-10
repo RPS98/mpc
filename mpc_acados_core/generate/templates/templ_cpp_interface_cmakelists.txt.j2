@@ -68,19 +68,25 @@ target_link_libraries({{ controller_package }}
 
 target_compile_features({{ controller_package }} PUBLIC cxx_std_17)
 
-# The generated gtest, built only when the consumer asks for tests. Without this the file is
-# written on every generation and compiled by nobody, so a change to the interface template
-# is never exercised.
-if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/acados_mpc_gtest.cpp")
+# The gtests of tests/, built with BUILD_TESTING.
+file(GLOB _gtest_sources "${CMAKE_CURRENT_SOURCE_DIR}/tests/*_gtest.cpp")
+if(BUILD_TESTING AND _gtest_sources)
   find_package(GTest QUIET)
   if(GTest_FOUND)
     include(GoogleTest)
-    add_executable({{ controller_package }}_gtest tests/acados_mpc_gtest.cpp)
-    target_link_libraries({{ controller_package }}_gtest
-      PRIVATE {{ controller_package }}::{{ controller_package }} GTest::gtest_main)
-    gtest_discover_tests({{ controller_package }}_gtest)
+    foreach(_gtest_source ${_gtest_sources})
+      get_filename_component(_gtest_name "${_gtest_source}" NAME_WE)
+      if(_gtest_name STREQUAL "acados_mpc_gtest")
+        set(_gtest_target {{ controller_package }}_gtest)
+      else()
+        set(_gtest_target {{ controller_package }}_${_gtest_name})
+      endif()
+      add_executable(${_gtest_target} "${_gtest_source}")
+      target_link_libraries(${_gtest_target}
+        PRIVATE {{ controller_package }}::{{ controller_package }} GTest::gtest_main)
+      gtest_discover_tests(${_gtest_target})
+    endforeach()
   else()
-    message(STATUS
-      "{{ controller_package }}: GTest not found, skipping {{ controller_package }}_gtest")
+    message(STATUS "{{ controller_package }}: GTest not found, skipping its gtests")
   endif()
 endif()
