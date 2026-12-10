@@ -68,19 +68,25 @@ target_link_libraries(mpc_acados_trajectory
 
 target_compile_features(mpc_acados_trajectory PUBLIC cxx_std_17)
 
-# The generated gtest, built only when the consumer asks for tests. Without this the file is
-# written on every generation and compiled by nobody, so a change to the interface template
-# is never exercised.
-if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/acados_mpc_gtest.cpp")
+# The gtests of tests/, built with BUILD_TESTING.
+file(GLOB _gtest_sources "${CMAKE_CURRENT_SOURCE_DIR}/tests/*_gtest.cpp")
+if(BUILD_TESTING AND _gtest_sources)
   find_package(GTest QUIET)
   if(GTest_FOUND)
     include(GoogleTest)
-    add_executable(mpc_acados_trajectory_gtest tests/acados_mpc_gtest.cpp)
-    target_link_libraries(mpc_acados_trajectory_gtest
-      PRIVATE mpc_acados_trajectory::mpc_acados_trajectory GTest::gtest_main)
-    gtest_discover_tests(mpc_acados_trajectory_gtest)
+    foreach(_gtest_source ${_gtest_sources})
+      get_filename_component(_gtest_name "${_gtest_source}" NAME_WE)
+      if(_gtest_name STREQUAL "acados_mpc_gtest")
+        set(_gtest_target mpc_acados_trajectory_gtest)
+      else()
+        set(_gtest_target mpc_acados_trajectory_${_gtest_name})
+      endif()
+      add_executable(${_gtest_target} "${_gtest_source}")
+      target_link_libraries(${_gtest_target}
+        PRIVATE mpc_acados_trajectory::mpc_acados_trajectory GTest::gtest_main)
+      gtest_discover_tests(${_gtest_target})
+    endforeach()
   else()
-    message(STATUS
-      "mpc_acados_trajectory: GTest not found, skipping mpc_acados_trajectory_gtest")
+    message(STATUS "mpc_acados_trajectory: GTest not found, skipping its gtests")
   endif()
 endif()
