@@ -37,6 +37,7 @@ from typing import Callable, Type
 
 import numpy as np
 from acados_template import AcadosOcp, AcadosOcpSolver, AcadosSim, AcadosSimSolver
+from acados_template.utils import is_empty
 
 from mpc_acados_core.utils.solver_config import SolverDefinition
 
@@ -240,8 +241,14 @@ class AcadosMPCSolverBase:
                     f'lh/uh size mismatch: {constraints_def.lh.shape[0]} != {constraints_def.uh.shape[0]}')
             constraints.lh = constraints_def.lh
             constraints.uh = constraints_def.uh
-            constraints.lh_e = constraints_def.lh
-            constraints.uh_e = constraints_def.uh
+            has_h_0 = not is_empty(self.acados_model.con_h_expr_0)
+            has_h_e = not is_empty(self.acados_model.con_h_expr_e)
+            if has_h_0:
+                constraints.lh_0 = constraints_def.lh
+                constraints.uh_0 = constraints_def.uh
+            if has_h_e:
+                constraints.lh_e = constraints_def.lh
+                constraints.uh_e = constraints_def.uh
 
             # Soft nonlinear constraints within the indices of nonlinear constraints
             if has_idxsh:

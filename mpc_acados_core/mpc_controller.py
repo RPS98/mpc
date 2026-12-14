@@ -221,6 +221,8 @@ class MPCBase:
         self.idxbx_size = len(ocp_json["constraints"]["idxbx"])
         self.idxsbx_size = len(ocp_json["constraints"]["idxsbx"])
         self.lh_size = len(ocp_json["constraints"]["lh"])
+        self.lh_0_size = len(ocp_json["constraints"]["lh_0"])
+        self.lh_e_size = len(ocp_json["constraints"]["lh_e"])
         self.idxsh_size = len(ocp_json["constraints"]["idxsh"])
         self.ns_size = self.idxsbx_size + self.idxsh_size
 
@@ -521,10 +523,13 @@ class MPCBase:
             return
         lh = self._nonlinear_constraint_bounds.get_lh()
         uh = self._nonlinear_constraint_bounds.get_uh()
-        for stage_i in range(1, self.N):
+        first_stage = 0 if self.lh_0_size == self.lh_size else 1
+        for stage_i in range(first_stage, self.N):
             self.acados_ocp_solver.constraints_set(stage_i, 'lh', lh)
             self.acados_ocp_solver.constraints_set(stage_i, 'uh', uh)
 
+        if self.lh_e_size != self.lh_size:
+            return
         self.acados_ocp_solver.constraints_set(self.N, 'lh', lh)
         self.acados_ocp_solver.constraints_set(self.N, 'uh', uh)
 
