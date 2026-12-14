@@ -1181,7 +1181,8 @@ struct SlackWeightsEnd
  * @brief NonlinearConstraintBounds
  *
  * Lower and upper bounds lh and uh for nonlinear constraints h(x,u) at intermediate
- * shooting nodes (1 to N-1) and at the terminal node (N).
+ * shooting nodes (1 to N-1), and at the initial (0) and terminal (N) nodes that the
+ * model constrains alike.
  */
 struct NonlinearConstraintBounds
 {

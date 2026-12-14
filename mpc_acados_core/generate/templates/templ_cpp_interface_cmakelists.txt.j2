@@ -45,11 +45,9 @@ if(NOT EXISTS "${GEN_CODE_DIR}/libacados_ocp_solver_{{ model_name }}.so")
     "Run generate_mpc_interface.sh in the consumer project to produce it.")
 endif()
 
-add_library({{ controller_package }} SHARED
-  src/acados_mpc.cpp
-  src/acados_sim_solver.cpp
-  src/acados_mpc_datatype.cpp
-)
+# The sources of src/, generated and hand-written.
+file(GLOB _sources "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+add_library({{ controller_package }} SHARED ${_sources})
 add_library({{ controller_package }}::{{ controller_package }} ALIAS {{ controller_package }})
 
 target_include_directories({{ controller_package }} PUBLIC

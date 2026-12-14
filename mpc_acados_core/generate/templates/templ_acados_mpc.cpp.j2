@@ -285,7 +285,8 @@ void MPC::updateNonlinearConstraintBounds() {
     return;
   }
 
-  for (int i = 1; i < {{ model_name.upper() }}_N; i++) {
+  const int first_stage = {{ model_name.upper() }}_NH0 == {{ model_name.upper() }}_NH ? 0 : 1;
+  for (int i = first_stage; i < {{ model_name.upper() }}_N; i++) {
     status_ = ocp_nlp_constraints_model_set(
         acados_pointers_.nlp_config, acados_pointers_.nlp_dims,
         acados_pointers_.nlp_in, acados_pointers_.nlp_out, i, "lh",
@@ -298,6 +299,9 @@ void MPC::updateNonlinearConstraintBounds() {
     validateStatus(status_);
   }
 
+  if ({{ model_name.upper() }}_NHN != {{ model_name.upper() }}_NH) {
+    return;
+  }
   status_ = ocp_nlp_constraints_model_set(
       acados_pointers_.nlp_config, acados_pointers_.nlp_dims,
       acados_pointers_.nlp_in, acados_pointers_.nlp_out, {{ model_name.upper() }}_N, "lh",

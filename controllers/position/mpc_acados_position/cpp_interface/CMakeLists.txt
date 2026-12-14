@@ -45,11 +45,9 @@ if(NOT EXISTS "${GEN_CODE_DIR}/libacados_ocp_solver_mpc.so")
     "Run generate_mpc_interface.sh in the consumer project to produce it.")
 endif()
 
-add_library(mpc_acados_position SHARED
-  src/acados_mpc.cpp
-  src/acados_sim_solver.cpp
-  src/acados_mpc_datatype.cpp
-)
+# The sources of src/, generated and hand-written.
+file(GLOB _sources "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+add_library(mpc_acados_position SHARED ${_sources})
 add_library(mpc_acados_position::mpc_acados_position ALIAS mpc_acados_position)
 
 target_include_directories(mpc_acados_position PUBLIC
